@@ -62,6 +62,7 @@ opcion = st.sidebar.radio(
     [
         "Inicio",
         "Tabla de Datos",
+        "Limpieza de Datos",
         "Estadísticas",
         "Gráficos",
         "YData Profiling"
@@ -158,11 +159,159 @@ elif opcion == "Tabla de Datos":
         use_container_width=True,
         height=600
     )
+elif opcion == "Limpieza de Datos":
 
-# =====================================================
-# ESTADÍSTICAS
-# =====================================================
+    st.header("🧹 Limpieza de Datos")
 
+    # Información general
+    st.subheader("📋 Información del Dataset")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.write("Filas y Columnas")
+        st.write(df.shape)
+
+    with col2:
+        st.write("Tipos de Datos")
+        st.dataframe(
+            pd.DataFrame(df.dtypes, columns=["Tipo"])
+        )
+
+    # Valores nulos
+    st.subheader("⚠️ Valores Faltantes")
+
+    nulos = pd.DataFrame(
+        df.isnull().sum(),
+        columns=["Cantidad"]
+    )
+
+    st.dataframe(
+        nulos,
+        use_container_width=True
+    )
+
+    # Filas con nulos
+    st.subheader("🔍 Registros con Valores Faltantes")
+
+    filas_nulas = df[df.isnull().any(axis=1)]
+
+    st.dataframe(
+        filas_nulas,
+        use_container_width=True
+    )
+
+    # Duplicados
+    st.subheader("🔄 Registros Duplicados")
+
+    duplicados = df.duplicated().sum()
+
+    st.metric(
+        "Duplicados",
+        duplicados
+    )
+
+    # Estadísticas
+    st.subheader("📈 Estadísticas Descriptivas")
+
+    st.dataframe(
+        df.describe(),
+        use_container_width=True
+    )
+
+    # Variables numéricas
+    st.subheader("🔢 Variables Numéricas")
+
+    variables_numericas = df.select_dtypes(
+        include=["int64","float64"]
+    ).columns
+
+    st.write(list(variables_numericas))
+
+    # Control de edad
+    if "Age" in df.columns:
+
+        st.subheader("👤 Validación de Edad")
+
+        st.write(
+            "Edad mínima:",
+            df["Age"].min()
+        )
+
+        st.write(
+            "Edad máxima:",
+            df["Age"].max()
+        )
+
+        edades_invalidas = df[
+            (df["Age"] < 0)
+            | (df["Age"] > 101)
+        ]
+
+        st.write(
+            "Registros fuera del rango:",
+            len(edades_invalidas)
+        )
+
+    # Outliers
+    st.subheader("📊 Detección de Valores Atípicos")
+
+    columna = st.selectbox(
+        "Seleccione una variable numérica",
+        variables_numericas
+    )
+
+    Q1 = df[columna].quantile(0.25)
+    Q3 = df[columna].quantile(0.75)
+
+    IQR = Q3 - Q1
+
+    outliers = df[
+        (df[columna] < (Q1 - 1.5 * IQR))
+        |
+        (df[columna] > (Q3 + 1.5 * IQR))
+    ]
+
+    st.write(
+        f"Cantidad de outliers encontrados: {len(outliers)}"
+    )
+
+    st.dataframe(
+        outliers,
+        use_container_width=True
+    )
+
+    # Imputación
+    st.subheader("🛠 Tratamiento de Valores Faltantes")
+
+    df_limpio = df.copy()
+
+    for col in variables_numericas:
+
+        df_limpio[col] = df_limpio[col].fillna(
+            df_limpio[col].mean()
+        )
+
+    variables_categoricas = df_limpio.select_dtypes(
+        include=["object"]
+    ).columns
+
+    for col in variables_categoricas:
+
+        df_limpio[col] = df_limpio[col].fillna(
+            df_limpio[col].mode()[0]
+        )
+
+    st.success(
+        "Valores faltantes reemplazados correctamente."
+    )
+
+    st.subheader("📋 Dataset Limpio")
+
+    st.dataframe(
+        df_limpio.head(10),
+        use_container_width=True
+    )
 elif opcion == "Estadísticas":
 
     st.header("📈 Estadísticas Descriptivas")
