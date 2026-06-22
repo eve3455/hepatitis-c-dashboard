@@ -426,3 +426,4 @@ st.markdown("""
 **Tecnologías:**  
 Python · Streamlit · Pandas · Plotly · YData Profiling
 """)
+#Limpieza de los datos 
