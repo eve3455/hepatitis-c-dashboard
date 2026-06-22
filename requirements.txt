@@ -1,0 +1,6 @@
+streamlit
+pandas
+plotly
+ydata-profiling
+streamlit-ydata-profiling
+numpy
