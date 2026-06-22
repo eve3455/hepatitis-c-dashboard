@@ -3,9 +3,6 @@ import streamlit as st
 import pandas as pd
 import plotly.express as px
 
-from ydata_profiling import ProfileReport
-from streamlit_ydata_profiling import st_profile_report
-
 # =====================================================
 # CONFIGURACIÓN
 # =====================================================
@@ -382,7 +379,7 @@ elif opcion == "Gráficos":
 # YDATA PROFILING
 # =====================================================
 
-elif opcion == "YData Profiling":
+#elif opcion == "YData Profiling":
 
     st.header("📑 Perfilamiento Automático")
 
